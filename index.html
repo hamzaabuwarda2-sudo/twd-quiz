@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>اختبار The Walking Dead</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; direction: rtl; background: #111; color: #eee; padding: 20px; }
+    .question { margin-bottom: 20px; padding: 15px; background: #222; border-radius: 10px; }
+    button { margin-top: 20px; padding: 10px 20px; border: none; border-radius: 8px; background: #4CAF50; color: white; font-size: 16px; cursor: pointer; }
+    button:hover { background: #45a049; }
+    .result { margin-top: 30px; padding: 20px; background: #333; border-radius: 10px; text-align: center; }
+    .result img { max-width: 200px; border-radius: 10px; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+
+  <h1>أي شخصية من The Walking Dead أنت؟</h1>
+  <form id="quizForm"></form>
+  <button type="button" onclick="showResult()">أظهر النتيجة</button>
+  <div id="result" class="result"></div>
+
+<script>
+const questions = [
+  {
+    q: "لما تواجه خطر مباشر من الزومبي، شو بتعمل؟",
+    options: {
+      "ريك": "أقاتل بكل قوتي حتى لو كان الوضع ميؤوس منه.",
+      "غلين": "بخطط بسرعة قبل أي حركة.",
+      "نيغن": "أهاجم بقسوة وبلا رحمة.",
+      "داريل": "بستعمل ذكائي وأدواتي."
+    }
+  },
+  {
+    q: "بالنسبة للقيادة، شو رأيك في حال صار الكل محتاج قائد؟",
+    options: {
+      "ريك": "أنا القائد الطبيعي حتى لو مش حاب.",
+      "هيرشل": "بحب أكون مستشار أو داعم للقائد.",
+      "نيغن": "إذا ما في قائد، أنا بأخد الدور فورًا.",
+      "كارول": "ما بهمني القيادة، بهمني البقاء."
+    }
+  },
+  {
+    q: "علاقتك بالعائلة كيف بتكون؟",
+    options: {
+      "كارل": "العائلة فوق أي شيء، بحارب الدنيا عشانهم.",
+      "ماغي": "بشوف المجموعة كعائلتي الحقيقية.",
+      "داريل": "أنا صعب أفتح قلبي بسهولة.",
+      "هيرشل": "عاطفي جدًا مع أهلي، عقلاني مع غيرهم."
+    }
+  },
+  {
+    q: "شو أسلوبك بحل النزاعات بين الناس؟",
+    options: {
+      "هيرشل": "بحاول أسمع الكل وألاقي حل وسط.",
+      "شين": "بحسم الموقف بقوة وسرعة.",
+      "مورغان": "بستخدم الهدوء والعقلانية.",
+      "كارول": "بتجاهل الدراما وبعمل اللي بدي إياه."
+    }
+  },
+  {
+    q: "لو خسرت أعز شخص عندك، شو ممكن تعمل؟",
+    options: {
+      "ماغي": "بحزن بس بكمل وأحافظ على غيري.",
+      "ريك": "بزيدني قوة وإصرار.",
+      "ميرل": "بعيش بمرارة وحقد.",
+      "مورغان": "ممكن أختار طريق العزلة."
+    }
+  },
+  {
+    q: "كيف بتحب الناس يشوفوك؟",
+    options: {
+      "إزيكيل": "قوي وقائد.",
+      "غلين": "ذكي وموثوق.",
+      "نيغن": "خطير وصعب ينكسر.",
+      "ميشون": "هادئ وغامض."
+    }
+  },
+  {
+    q: "في معركة مع أعداء (مش زومبي)، شو بتفضل تستخدم؟",
+    options: {
+      "ميشون": "سيف أو سلاح أبيض.",
+      "داريل": "قوس ونشاب.",
+      "ريك": "مسدس/بندقية.",
+      "نيغن": "مضرب أو أداة غريبة."
+    }
+  },
+  {
+    q: "إذا لقيت مجموعة جديدة من الناجين، شو موقفك؟",
+    options: {
+      "غلين": "بحاول أعطيهم فرصة.",
+      "ميشون": "بحذر شديد، بس مستعد أتعاون.",
+      "نيغن": "ممكن أستغلهم إذا كانوا ضعفاء.",
+      "داريل": "بفضّل أبعد وما أخالط حدا."
+    }
+  },
+  {
+    q: "شو بتعمل لما يجيك ضغط نفسي كبير؟",
+    options: {
+      "شين": "بفرغ غضبي بالقتال.",
+      "كارول": "بحاول أهدأ لحالي.",
+      "إزيكيل": "بضحك أو بخفف الموقف.",
+      "ماغي": "بشيل الهم وأكمل."
+    }
+  },
+  {
+    q: "أكثر صفة بتمثلك؟",
+    options: {
+      "كارل": "الشجاعة.",
+      "غلين": "الولاء.",
+      "نيغن": "القسوة عند الحاجة.",
+      "هيرشل": "الحكمة والهدوء.",
+      "داريل": "الغموض والقوة الداخلية."
+    }
+  }
+];
+
+const characters = {
+  "ريك": { img: "https://i.imgur.com/xd5dtnh.jpg", desc: "قائد بالفطرة، قوي الإرادة، وما بيستسلم مهما صار." },
+  "كارل": { img: "https://i.imgur.com/Vk5BjI7.jpg", desc: "شجاع وصامد رغم صغر سنه، رمز للأمل والقوة." },
+  "شين": { img: "https://i.imgur.com/m3oEmEn.jpg", desc: "اندفاعي، عملي، وبيعتمد على القوة لحل المشكلات." },
+  "داريل": { img: "https://i.imgur.com/mE6rA3V.jpg", desc: "غامض، صلب، وقادر على النجاة بمهاراته." },
+  "ميرل": { img: "https://i.imgur.com/j5QfV7S.jpg", desc: "قاسي الطباع، أناني أحيانًا، لكنه مخلص لمن يحب." },
+  "ماغي": { img: "https://i.imgur.com/IDn1Mcu.jpg", desc: "قوية وصبورة، تقدر العائلة والوفاء فوق كل شيء." },
+  "غلين": { img: "https://i.imgur.com/9NshB68.jpg", desc: "ذكي، سريع البديهة، وبيمثل روح الأمل والوفاء." },
+  "هيرشل": { img: "https://i.imgur.com/kSe4xSC.jpg", desc: "حكيم، أبوي، ودايمًا يسعى لحلول سلمية." },
+  "كارول": { img: "https://i.imgur.com/6xS1V9k.jpg", desc: "هادئة، عملية، وبتعرف تتحول لشخصية قوية جدًا وقت الحاجة." },
+  "ميشون": { img: "https://i.imgur.com/2u5jJw6.jpg", desc: "محاربة شرسة، هادئة، ووفية بشدة." },
+  "مورغان": { img: "https://i.imgur.com/9I0fTbJ.jpg", desc: "متوازن بين القوة والسلام، يعيش بصراع داخلي." },
+  "إزيكيل": { img: "https://i.imgur.com/8YlPK9J.jpg", desc: "قائد كاريزمي، يحب التفاؤل حتى في أحلك الظروف." },
+  "نيغن": { img: "https://i.imgur.com/Y7WnP4C.jpg", desc: "شخصية مثيرة للجدل، قاسي لكنه قيادي بطريقته الخاصة." }
+};
+
+const form = document.getElementById("quizForm");
+questions.forEach((q, i) => {
+  const div = document.createElement("div");
+  div.classList.add("question");
+  div.innerHTML = `<p><b>${i+1}. ${q.q}</b></p>`;
+  for (let char in q.options) {
+    div.innerHTML += `
+      <label>
+        <input type="radio" name="q${i}" value="${char}">
+        ${q.options[char]}
+      </label><br>`;
+  }
+  form.appendChild(div);
+});
+
+function showResult() {
+  const answers = document.querySelectorAll("input:checked");
+  if (answers.length < questions.length) {
+    alert("جاوب على كل الأسئلة أولاً!");
+    return;
+  }
+  let scores = {};
+  answers.forEach(a => {
+    scores[a.value] = (scores[a.value] || 0) + 1;
+  });
+  let resultChar = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+  const char = characters[resultChar];
+  document.getElementById("result").innerHTML =
+    `<h2>أنت تشبه شخصية: ${resultChar} 🎬</h2>
+     <img src="${char.img}" alt="${resultChar}">
+     <p>${char.desc}</p>`;
+}
+</script>
+
+</body>
+</html>
